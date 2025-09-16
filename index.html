@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>3 Seviyeli Sayılar Anagram Oyunu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      text-align: center;
+      padding: 20px;
+      zoom: 1.1;
+      min-height: 100vh;
+    }
+    
+    .game-container {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      margin: 0 auto;
+      max-width: 800px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    h1 { font-size: 32px; margin-bottom: 10px; color: #333; }
+    h2 { font-size: 24px; margin-bottom: 15px; color: #555; }
+    
+    .level-info {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin: 20px 0;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .level-badge {
+      background: #007bff;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+    
+    .level-badge.level-1 { background: #28a745; }
+    .level-badge.level-2 { background: #ffc107; color: #333; }
+    .level-badge.level-3 { background: #dc3545; }
+    
+    .stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    
+    .stat-box {
+      background: #e9ecef;
+      padding: 10px 15px;
+      border-radius: 10px;
+      min-width: 120px;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: #495057;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #6c757d;
+    }
+    
+    .draggables, .droppables {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .box {
+      width: 60px;
+      height: 60px;
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 60px;
+      border: 3px solid #333;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .box:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+    }
+    
+    .droppable { 
+      background: #e3f2fd; 
+      cursor: default;
+    }
+    
+    .correct { background: #c8e6c9 !important; border-color: #4caf50; color: #2e7d32; }
+    .wrong { background: #ffcdd2 !important; border-color: #f44336; color: #c62828; }
+    .filled {
+      background: #e8f5e8 !important;
+      border-color: #4caf50;
+    }
+    
+    .number-display {
+      font-size: 64px;
+      color: #495057;
+      font-weight: bold;
+      margin: 15px 0;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    button {
+      margin: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    button:hover { background: #0056b3; transform: scale(1.02); }
+    button:disabled { background: #6c757d; cursor: not-allowed; transform: none; }
+    
+    .next-level-btn {
+      background: #28a745;
+      font-size: 18px;
+      padding: 15px 30px;
+      margin: 20px 0;
+    }
+    
+    .final-results {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 15px;
+      margin: 20px 0;
+    }
+    
+    .timer {
+      font-size: 24px;
+      color: #dc3545;
+      font-weight: bold;
+    }
+    
+    #end-message {
+      font-size: 20px;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <h1>3 Seviyeli Sayılar Anagram Oyunu</h1>
+  
+  <div class="level-info-intro" style="background: #e3f2fd; padding: 20px; border-radius: 15px; margin: 20px 0;">
+    <h3 style="margin-bottom: 15px; color: #1976d2;">Oyun Bilgileri</h3>
+    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px;">
+      <div style="background: #28a745; color: white; padding: 15px; border-radius: 10px; min-width: 180px;">
+        <div style="font-size: 18px; font-weight: bold;">SEVIYE 1</div>
+        <div style="font-size: 14px; margin-top: 5px;">5 Soru • 1-20 Arası</div>
+        <div style="font-size: 14px;">2 Puan/Soru • Max 10 Puan</div>
+      </div>
+      <div style="background: #ffc107; color: #333; padding: 15px; border-radius: 10px; min-width: 180px;">
+        <div style="font-size: 18px; font-weight: bold;">SEVIYE 2</div>
+        <div style="font-size: 14px; margin-top: 5px;">10 Soru • 20-60 Arası</div>
+        <div style="font-size: 14px;">2 Puan/Soru • Max 20 Puan</div>
+      </div>
+      <div style="background: #dc3545; color: white; padding: 15px; border-radius: 10px; min-width: 180px;">
+        <div style="font-size: 18px; font-weight: bold;">SEVIYE 3</div>
+        <div style="font-size: 14px; margin-top: 5px;">20 Soru • 60-100 Arası</div>
+        <div style="font-size: 14px;">3.5 Puan/Soru • Max 70 Puan</div>
+      </div>
+    </div>
+    <div style="text-align: center; margin-top: 15px; font-weight: bold; color: #1976d2;">
+      TOPLAM MAKSIMUM PUAN: 100
+    </div>
+  </div>
+  
+  <div class="level-info">
+    <div class="level-badge" id="current-level">Seviye 1</div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-value" id="current-question">1/5</div>
+        <div class="stat-label">Soru</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value timer" id="timer">00:00</div>
+        <div class="stat-label">Süre</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-value" id="level-score">0</div>
+      <div class="stat-label">Seviye Puanı</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="total-score">0</div>
+      <div class="stat-label">Toplam Puan</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value" id="hearts">❤️❤️❤️</div>
+      <div class="stat-label">Haklar</div>
+    </div>
+  </div>
+
+  <div class="number-display" id="number-display">1</div>
+  <h2 id="question-title">1. bir</h2>
+
+  <button onclick="speakWord()">🔊 Sesli Oku</button>
+  <button onclick="resetCurrentWord()">↩️ Geri Al</button>
+  <button onclick="previousQuestion()" id="prev-question-btn" style="display: none; background: #ffc107; color: #333;">⬅️ Önceki Soru</button>
+
+  <div id="draggables" class="draggables"></div>
+  <div id="droppables" class="droppables"></div>
+
+  <div id="next-level-container" style="display: none;">
+    <button class="next-level-btn" onclick="nextLevel()">Sonraki Seviyeye Geç</button>
+  </div>
+
+  <div id="end-message"></div>
+  
+  <div id="final-results" class="final-results" style="display: none;">
+    <h2>Oyun Tamamlandı!</h2>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-value" id="level1-result">0 puan</div>
+        <div class="stat-label">Seviye 1</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="level2-result">0 puan</div>
+        <div class="stat-label">Seviye 2</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="level3-result">0 puan</div>
+        <div class="stat-label">Seviye 3</div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-value" id="final-score">0/100</div>
+        <div class="stat-label">Final Puan</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="total-time">00:00</div>
+        <div class="stat-label">Toplam Süre</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const allNumbers = {
+    // Seviye 1: 1-20
+    level1: {
+      "1": { english: "one", turkish: "bir" },
+      "2": { english: "two", turkish: "iki" },
+      "3": { english: "three", turkish: "üç" },
+      "4": { english: "four", turkish: "dört" },
+      "5": { english: "five", turkish: "beş" },
+      "6": { english: "six", turkish: "altı" },
+      "7": { english: "seven", turkish: "yedi" },
+      "8": { english: "eight", turkish: "sekiz" },
+      "9": { english: "nine", turkish: "dokuz" },
+      "10": { english: "ten", turkish: "on" },
+      "11": { english: "eleven", turkish: "on bir" },
+      "12": { english: "twelve", turkish: "on iki" },
+      "13": { english: "thirteen", turkish: "on üç" },
+      "14": { english: "fourteen", turkish: "on dört" },
+      "15": { english: "fifteen", turkish: "on beş" },
+      "16": { english: "sixteen", turkish: "on altı" },
+      "17": { english: "seventeen", turkish: "on yedi" },
+      "18": { english: "eighteen", turkish: "on sekiz" },
+      "19": { english: "nineteen", turkish: "on dokuz" },
+      "20": { english: "twenty", turkish: "yirmi" }
+    },
+    
+    // Seviye 2: 20-60
+    level2: {
+      "21": { english: "twenty-one", turkish: "yirmi bir" },
+      "25": { english: "twenty-five", turkish: "yirmi beş" },
+      "30": { english: "thirty", turkish: "otuz" },
+      "33": { english: "thirty-three", turkish: "otuz üç" },
+      "35": { english: "thirty-five", turkish: "otuz beş" },
+      "40": { english: "forty", turkish: "kırk" },
+      "42": { english: "forty-two", turkish: "kırk iki" },
+      "45": { english: "forty-five", turkish: "kırk beş" },
+      "50": { english: "fifty", turkish: "elli" },
+      "55": { english: "fifty-five", turkish: "elli beş" }
+    },
+    
+    // Seviye 3: 60-100 - 20 SORU YAP
+    level3: {
+      "60": { english: "sixty", turkish: "altmış" },
+      "62": { english: "sixty-two", turkish: "altmış iki" },
+      "65": { english: "sixty-five", turkish: "altmış beş" },
+      "67": { english: "sixty-seven", turkish: "altmış yedi" },
+      "70": { english: "seventy", turkish: "yetmiş" },
+      "73": { english: "seventy-three", turkish: "yetmiş üç" },
+      "75": { english: "seventy-five", turkish: "yetmiş beş" },
+      "77": { english: "seventy-seven", turkish: "yetmiş yedi" },
+      "80": { english: "eighty", turkish: "seksen" },
+      "82": { english: "eighty-two", turkish: "seksen iki" },
+      "85": { english: "eighty-five", turkish: "seksen beş" },
+      "87": { english: "eighty-seven", turkish: "seksen yedi" },
+      "90": { english: "ninety", turkish: "doksan" },
+      "92": { english: "ninety-two", turkish: "doksan iki" },
+      "95": { english: "ninety-five", turkish: "doksan beş" },
+      "97": { english: "ninety-seven", turkish: "doksan yedi" },
+      "99": { english: "ninety-nine", turkish: "doksan dokuz" },
+      "100": { english: "one hundred", turkish: "yüz" }
+    }
+  };
+
+  let currentLevel = 1;
+  let current = 0;
+  let levelScore = 0;
+  let totalScore = 0;
+  let hearts = 3;
+  let questions = [];
+  let startTime = 0;
+  let levelStartTime = 0;
+  let timerInterval;
+  
+  let levelResults = {
+    level1: { score: 0, time: 0 },
+    level2: { score: 0, time: 0 },
+    level3: { score: 0, time: 0 }
+  };
+
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  function startTimer() {
+    if (!startTime) startTime = Date.now();
+    if (!levelStartTime) levelStartTime = Date.now();
+    
+    timerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - levelStartTime) / 1000);
+      document.getElementById('timer').textContent = formatTime(elapsed);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+  }
+
+  function generateQuestions(level) {
+    const levelData = allNumbers[`level${level}`];
+    const numberKeys = Object.keys(levelData);
+    
+    let questionCount;
+    if (level === 1) questionCount = 5;       // 5 x 2 = 10 puan
+    else if (level === 2) questionCount = 10; // 10 x 2 = 20 puan
+    else questionCount = 20;                  // 20 x 3.5 = 70 puan
+    
+    const shuffled = [...numberKeys].sort(() => 0.5 - Math.random());
+    const selectedKeys = shuffled.slice(0, questionCount);
+    
+    return selectedKeys.map((number, index) => {
+      const data = levelData[number];
+      // Tire işaretini kaldır
+      const letters = data.english.replace(/-/g, '').toUpperCase().split('');
+      return {
+        number: number,
+        english: data.english.toLowerCase(),
+        turkish: data.turkish,
+        letters: letters
+      };
+    });
+  }
+
+  function updateUI() {
+    document.getElementById('current-level').textContent = `Seviye ${currentLevel}`;
+    document.getElementById('current-level').className = `level-badge level-${currentLevel}`;
+    
+    const totalQuestions = questions.length;
+    document.getElementById('current-question').textContent = `${current + 1}/${totalQuestions}`;
+    document.getElementById('level-score').textContent = levelScore;
+    document.getElementById('total-score').textContent = totalScore;
+    document.getElementById('hearts').textContent = "❤️".repeat(hearts);
+  }
+
+  function speakWord() {
+    if (questions.length === 0 || current >= questions.length) return;
+    const word = questions[current].english;
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "en-US";
+    speechSynthesis.speak(utter);
+  }
+
+  function shuffle(arr) {
+    return [...arr].sort(() => Math.random() - 0.5);
+  }
+
+  function selectLetter(element) {
+    const emptyDrop = document.querySelector('.droppable:not(.filled)');
+    if (!emptyDrop) return;
+    
+    emptyDrop.textContent = element.textContent;
+    emptyDrop.classList.add('filled');
+    element.remove();
+    
+    // Harf yerleştirmede puan verme - sadece görsel geri bildirim
+    updateUI();
+    checkAnswer();
+  }
+
+  function loadQuestion(i) {
+    if (hearts <= 0 || i >= questions.length) return;
+    const q = questions[i];
+    document.getElementById("number-display").textContent = q.number;
+    document.getElementById("question-title").textContent = `${i + 1}. ${q.turkish}`;
+    updateUI();
+    
+    const dragDiv = document.getElementById("draggables");
+    const dropDiv = document.getElementById("droppables");
+    dragDiv.innerHTML = "";
+    dropDiv.innerHTML = "";
+    
+    const originalLetters = shuffle(q.letters);
+
+    originalLetters.forEach((letter, idx) => {
+      const div = document.createElement("div");
+      div.className = "box";
+      div.textContent = letter;
+      div.id = `drag-${i}-${idx}`;
+      div.addEventListener("click", () => selectLetter(div));
+      dragDiv.appendChild(div);
+    });
+
+    // Tire karakterini saymadan kutu sayısı belirleme
+    const letterCount = q.english.replace(/-/g, '').length;
+    for (let k = 0; k < letterCount; k++) {
+      const drop = document.createElement("div");
+      drop.className = "box droppable";
+      dropDiv.appendChild(drop);
+    }
+    
+    // Bu fonksiyonda timer başlatmıyoruz - sadece nextQuestion'da başlatıyoruz
+  }
+
+  function checkAnswer() {
+    const drops = document.querySelectorAll(".droppable");
+    const q = questions[current];
+    const answer = Array.from(drops).map(d => d.textContent).join("");
+    const targetWord = q.english.replace(/-/g, '').toUpperCase();
+    
+    if (answer.length < targetWord.length) return;
+
+    if (answer === targetWord) {
+      drops.forEach(d => d.classList.add("correct"));
+      
+      // Sadece doğru kelime için puan ver
+      let pointsPerQuestion;
+      if (currentLevel === 1) pointsPerQuestion = 2;
+      else if (currentLevel === 2) pointsPerQuestion = 2;
+      else pointsPerQuestion = 3.5;
+      
+      levelScore += pointsPerQuestion;
+      totalScore += pointsPerQuestion;
+      updateUI();
+      
+      // Zamanı durdur
+      stopTimer();
+      
+      // Dinamik buton oluştur
+      let nextBtn = document.getElementById("next-question-btn");
+      
+      if (!nextBtn) {
+        nextBtn = document.createElement("button");
+        nextBtn.id = "next-question-btn";
+        nextBtn.textContent = "→ Sonraki Soru";
+        nextBtn.style.background = "#28a745";
+        nextBtn.style.color = "white";
+        nextBtn.style.margin = "8px";
+        nextBtn.style.padding = "12px 20px";
+        nextBtn.style.fontSize = "16px";
+        nextBtn.style.border = "none";
+        nextBtn.style.borderRadius = "8px";
+        nextBtn.style.cursor = "pointer";
+        nextBtn.onclick = nextQuestion;
+        
+        // Geri Al butonundan sonra ekle
+        const backBtn = document.querySelector('button[onclick="resetCurrentWord()"]');
+        if (backBtn && backBtn.parentNode) {
+          backBtn.parentNode.insertBefore(nextBtn, backBtn.nextSibling);
+        }
+      }
+      
+      nextBtn.style.display = "inline-block";
+      document.getElementById("end-message").textContent = "Doğru! Sonraki soruya geç.";
+      
+    } else {
+      drops.forEach(d => {
+        d.classList.add("wrong");
+        setTimeout(() => {
+          d.textContent = "";
+          d.classList.remove("wrong", "filled");
+        }, 800);
+      });
+      hearts--;
+      updateUI();
+      returnDroppedLetters();
+      if (hearts <= 0) {
+        gameOver();
+      }
+    }
+  }
+
+  function completeLevel() {
+    stopTimer();
+    const levelTime = Math.floor((Date.now() - levelStartTime) / 1000);
+    levelResults[`level${currentLevel}`] = {
+      score: levelScore,
+      time: levelTime
+    };
+    
+    if (currentLevel < 3) {
+      document.getElementById("end-message").textContent = `🎉 Seviye ${currentLevel} Tamamlandı!`;
+      document.getElementById("next-level-container").style.display = "block";
+    } else {
+      showFinalResults();
+    }
+  }
+
+  function previousQuestion() {
+    if (current > 0) {
+      current--;
+      document.getElementById("end-message").textContent = "";
+      
+      // Önceki soru butonunu gizle
+      const prevBtn = document.getElementById("prev-question-btn");
+      if (prevBtn) {
+        prevBtn.style.display = "none";
+      }
+      
+      // Sonraki soru butonunu da gizle
+      const nextBtn = document.getElementById("next-question-btn");
+      if (nextBtn) {
+        nextBtn.style.display = "none";
+      }
+      
+      loadQuestion(current);
+      startTimer(); // Önceki soruya dönünce zamanı başlat
+    }
+  }
+
+  function nextQuestion() {
+    current++;
+    
+    // İlerle butonunu gizle
+    const nextBtn = document.getElementById("next-question-btn");
+    if (nextBtn) {
+      nextBtn.style.display = "none";
+    }
+    document.getElementById("end-message").textContent = "";
+    
+    if (current < questions.length) {
+      loadQuestion(current);
+      startTimer(); // Yeni soru başladığında zamanı başlat
+    } else {
+      completeLevel();
+    }
+  }
+
+  function nextLevel() {
+    currentLevel++;
+    current = 0;
+    levelScore = 0;
+    hearts = 3;
+    levelStartTime = Date.now();
+    questions = generateQuestions(currentLevel);
+    
+    document.getElementById("end-message").textContent = "";
+    document.getElementById("next-level-container").style.display = "none";
+    
+    updateUI();
+    startTimer();
+    loadQuestion(current);
+  }
+
+  function showFinalResults() {
+    const totalTime = Math.floor((Date.now() - startTime) / 1000);
+    
+    document.getElementById("level1-result").textContent = `${levelResults.level1.score} puan (${formatTime(levelResults.level1.time)})`;
+    document.getElementById("level2-result").textContent = `${levelResults.level2.score} puan (${formatTime(levelResults.level2.time)})`;
+    document.getElementById("level3-result").textContent = `${levelResults.level3.score} puan (${formatTime(levelResults.level3.time)})`;
+    document.getElementById("final-score").textContent = `${totalScore}/100`;
+    document.getElementById("total-time").textContent = formatTime(totalTime);
+    
+    document.getElementById("final-results").style.display = "block";
+    document.getElementById("end-message").textContent = "🏆 Oyun Tamamlandı!";
+  }
+
+  function gameOver() {
+    stopTimer();
+    document.getElementById("end-message").textContent = "😢 Oyun bitti! Yeniden deneyin.";
+    document.getElementById("draggables").innerHTML = "";
+    document.getElementById("droppables").innerHTML = "";
+  }
+
+  function returnDroppedLetters() {
+    const dragDiv = document.getElementById("draggables");
+    const drops = document.querySelectorAll(".droppable");
+    const used = Array.from(drops).map(d => d.textContent).filter(t => t !== "");
+    
+    used.forEach((letter, i) => {
+      const div = document.createElement("div");
+      div.className = "box";
+      div.textContent = letter;
+      div.id = `returned-${current}-${i}-${Date.now()}`;
+      div.addEventListener("click", () => selectLetter(div));
+      dragDiv.appendChild(div);
+    });
+  }
+
+  function resetCurrentWord() {
+    const drops = document.querySelectorAll(".droppable.filled");
+    if (drops.length === 0) return;
+    
+    const lastDrop = drops[drops.length - 1];
+    const letter = lastDrop.textContent;
+    
+    lastDrop.textContent = "";
+    lastDrop.classList.remove("filled");
+    
+    const dragDiv = document.getElementById("draggables");
+    const div = document.createElement("div");
+    div.className = "box";
+    div.textContent = letter;
+    div.id = `returned-${Date.now()}`;
+    div.addEventListener("click", () => selectLetter(div));
+    dragDiv.appendChild(div);
+    
+    // Geri alma işleminde puan düşürme
+    updateUI();
+  }
+
+  function restartGame() {
+    currentLevel = 1;
+    current = 0;
+    levelScore = 0;
+    totalScore = 0;
+    hearts = 3;
+    startTime = 0;
+    levelStartTime = 0;
+    
+    levelResults = {
+      level1: { score: 0, time: 0 },
+      level2: { score: 0, time: 0 },
+      level3: { score: 0, time: 0 }
+    };
+    
+    stopTimer();
+    questions = generateQuestions(currentLevel);
+    
+    document.getElementById("end-message").textContent = "";
+    document.getElementById("next-level-container").style.display = "none";
+    document.getElementById("final-results").style.display = "none";
+    document.getElementById("next-question-btn").style.display = "none"; // İlerle butonunu gizle
+    
+    updateUI();
+    startTimer();
+    loadQuestion(current);
+  }
+
+  window.onload = () => {
+    questions = generateQuestions(currentLevel);
+    updateUI();
+    startTimer();
+    loadQuestion(current);
+  };
+</script>
+
+</body>
+</html>
